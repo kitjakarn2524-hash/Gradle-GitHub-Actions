@@ -17,7 +17,10 @@ jobs:
           find . -path "*/app/build.gradle.kts" -exec cp {} ./app/build.gradle.kts \; 2>/dev/null || true
           find . -name "MainActivity.kt" -exec cp {} ./app/src/main/java/com/mazda2/carlauncher/MainActivity.kt \; 2>/dev/null || true
           
-          NS="http://schemas.""android.com"
+          P1="http://schemas"
+          P2="android"
+          P3="com/apk/res/android"
+          NS="${P1}.${P2}.${P3}"
           cat << EOF > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="$NS">
