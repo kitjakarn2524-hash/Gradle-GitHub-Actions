@@ -9,13 +9,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fix File Locations & Manifest Automatically
+      - name: Fix File Locations, Manifest & Kotlin Code
         run: |
           find . -name "settings.gradle.kts" -exec cp {} ./settings.gradle.kts \; 2>/dev/null || true
           find . -maxdepth 3 -name "build.gradle.kts" ! -path "./app/*" -exec cp {} ./build.gradle.kts \; 2>/dev/null || true
           mkdir -p app/src/main/java/com/mazda2/carlauncher
           find . -path "*/app/build.gradle.kts" -exec cp {} ./app/build.gradle.kts \; 2>/dev/null || true
           find . -name "MainActivity.kt" -exec cp {} ./app/src/main/java/com/mazda2/carlauncher/MainActivity.kt \; 2>/dev/null || true
+          
+          # แก้ไขค่าคงที่ DynamicsProcessing ใน MainActivity.kt ให้อัตโนมัติ
+          sed -i 's/DynamicsProcessing.variantFavorites/0/g' ./app/src/main/java/com/mazda2/carlauncher/MainActivity.kt
           
           P1="http://schemas"
           P2="android"
