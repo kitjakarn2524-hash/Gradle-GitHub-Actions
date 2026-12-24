@@ -9,15 +9,44 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fix File Locations Automatically
+      - name: Fix File Locations & Manifest Automatically
         run: |
           find . -name "settings.gradle.kts" -exec cp {} ./settings.gradle.kts \; 2>/dev/null || true
           find . -maxdepth 3 -name "build.gradle.kts" ! -path "./app/*" -exec cp {} ./build.gradle.kts \; 2>/dev/null || true
           mkdir -p app/src/main/java/com/mazda2/carlauncher
           find . -path "*/app/build.gradle.kts" -exec cp {} ./app/build.gradle.kts \; 2>/dev/null || true
-          find . -name "AndroidManifest.xml" -exec cp {} ./app/src/main/AndroidManifest.xml \; 2>/dev/null || true
           find . -name "MainActivity.kt" -exec cp {} ./app/src/main/java/com/mazda2/carlauncher/MainActivity.kt \; 2>/dev/null || true
-          sed -i 's|http://android.com|http://android.com|g' ./app/src/main/AndroidManifest.xml 2>/dev/null || true
+          
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://android.com">
+              <uses-permission android:name="android.permission.BLUETOOTH" />
+              <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+              <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+              <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+              <application
+                  android:allowBackup="true"
+                  android:label="Mazda 2 Car Launcher"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:launchMode="singleTask"
+                      android:screenOrientation="landscape">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.HOME" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
